@@ -78,7 +78,7 @@ export default function Home({ user }: { user: User }) {
     (key: string): DayInfo => {
       const plan = plansByDay.get(key);
       const meBusy = busy[me.uid]?.has(key) ?? false;
-      const partnerBusy = partner?.uid ? (busy[partner.uid]?.has(key) ?? false) : false;
+      const partnerBusy = partner?.uid && !partner.former ? (busy[partner.uid]?.has(key) ?? false) : false;
       const state: DayInfo['state'] = plan && plan.status !== 'cancelled'
         ? plan.status === 'accepted'
           ? 'date'
@@ -90,7 +90,7 @@ export default function Home({ user }: { user: User }) {
             : 'free';
       return { state, plan, meBusy, partnerBusy };
     },
-    [plansByDay, busy, me.uid, partner?.uid, today],
+    [plansByDay, busy, me.uid, partner?.uid, partner?.former, today],
   );
 
   /* Yeni bildirim gelince: toast; onay bildirimi ise konfeti + kutlama kartı */

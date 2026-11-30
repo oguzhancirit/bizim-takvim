@@ -10,6 +10,8 @@ export interface Person {
   /** Hitap adı (Firestore `allowed/{email}.nick`), ör. açılış notunda kullanılır */
   nick?: string;
   photoURL?: string;
+  /** Artık izin listesinde olmayan eski partner: bildirim gitmez, dolu günleri sayılmaz */
+  former?: boolean;
 }
 
 export interface Activity {

@@ -44,7 +44,8 @@ export function useSession() {
 /** İki kişiyi döndürür: ben ve partnerim (partner henüz hiç giriş yapmadıysa allowed listesinden). */
 export function usePeople(me: User) {
   const [users, setUsers] = useState<Person[]>([]);
-  const [allowed, setAllowed] = useState<{ email: string; name?: string; nick?: string }[]>([]);
+  // null = henüz yüklenmedi (bu arada kimseyi "eski partner" sayma)
+  const [allowed, setAllowed] = useState<{ email: string; name?: string; nick?: string }[] | null>(null);
 
   useEffect(
     () =>
@@ -66,14 +67,22 @@ export function usePeople(me: User) {
     const meP: Person = users.find((u) => u.uid === me.uid) ?? {
       uid: me.uid, email: myEmail, name: me.displayName ?? myEmail, photoURL: me.photoURL ?? '',
     };
-    const otherAllowed = allowed.find((a) => a.email !== myEmail);
-    const otherUser = users.find((u) => u.uid !== me.uid);
+    const otherAllowed = allowed?.find((a) => a.email !== myEmail);
+    const others = users.filter((u) => u.uid !== me.uid);
+    // İzinli partner varsa onun kaydı; yoksa (ve liste yüklendiyse) izni kaldırılmış eski partner
+    const otherUser = otherAllowed
+      ? others.find((u) => u.email === otherAllowed.email)
+      : allowed
+        ? others[0]
+        : others.find((u) => u.email);
     const partner: Person | null = otherUser
-      ? { ...otherUser, name: otherAllowed?.name || otherUser.name, nick: otherAllowed?.nick }
+      ? otherAllowed || !allowed
+        ? { ...otherUser, name: otherAllowed?.name || otherUser.name, nick: otherAllowed?.nick }
+        : { ...otherUser, email: '', nick: undefined, former: true }
       : otherAllowed
         ? { uid: '', email: otherAllowed.email, name: otherAllowed.name || otherAllowed.email.split('@')[0], nick: otherAllowed.nick }
         : null;
-    const myName = allowed.find((a) => a.email === myEmail)?.name;
+    const myName = allowed?.find((a) => a.email === myEmail)?.name;
     return { me: { ...meP, name: myName || meP.name }, partner };
   }, [users, allowed, me]);
 }

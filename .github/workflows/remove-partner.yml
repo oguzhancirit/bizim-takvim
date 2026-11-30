@@ -1,0 +1,35 @@
+name: Partneri kaldır
+
+# Elle, tek seferlik çalıştırılır. Önce "uygula" kapalıyken çalıştırıp raporu oku.
+# Uygulanınca: kişiye son bildirim gider, verilerde ismi "X" olur, e-postası ve giriş izni kaldırılır.
+# Planlar/etkinlikler silinmez.
+on:
+  workflow_dispatch:
+    inputs:
+      name:
+        description: 'Kaldırılacak kişinin izin listesindeki adı'
+        required: true
+      apply:
+        description: 'Gerçekten uygula (kapalıysa sadece rapor)'
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  remove:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: node scripts/remove-partner.mjs ${{ inputs.apply && '--apply' || '' }}
+        env:
+          FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+          PARTNER_NAME: ${{ inputs.name }}

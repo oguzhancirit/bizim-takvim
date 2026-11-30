@@ -101,6 +101,9 @@ Telefonda "Hareketi azalt" açıksa hepsi durur.
   `backups/YYYY-MM-DD` alanına kopyalar (60 gün).
 - **Geri yükleme:** GitHub → Actions → **Yedekten geri yükle** → tarih gir. Önce "uygula" kapalı çalıştırıp raporu oku;
   sonra açık çalıştır. Geri yükleme hiçbir belgeyi silmez, sadece eksik/değişmiş olanları yedekteki haline getirir.
+- **Partneri kaldırma:** GitHub → Actions → **Partneri kaldır** → izin listesindeki adını yaz. Önce "uygula" kapalı
+  çalıştırıp raporu oku. Uygulanınca kişiye son bildirim gider, verilerde adı "X" olur, e-postası ve giriş izni kaldırılır;
+  planlar kalır. Not: bundan önceki tarihli bir yedeği geri yüklemek onu tekrar ekler.
 - Yazarken uygulama kapansa bile bekleyen metin hemen kaydedilir; internet yoksa telefonda tutulur, bağlanınca gönderilir.
 
 ## Güvenlik
