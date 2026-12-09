@@ -104,6 +104,7 @@ Telefonda "Hareketi azalt" açıksa hepsi durur.
 - **Partneri kaldırma:** GitHub → Actions → **Partneri kaldır** → izin listesindeki adını yaz. Önce "uygula" kapalı
   çalıştırıp raporu oku. Uygulanınca kişiye son bildirim gider, verilerde adı "X" olur, e-postası ve giriş izni kaldırılır;
   planlar kalır. Not: bundan önceki tarihli bir yedeği geri yüklemek onu tekrar ekler.
+- **Yeni partner ekleme:** GitHub → Actions → **Partner ekle** → Gmail adresi ve isim. E-posta loglarda gizlenir.
 - Yazarken uygulama kapansa bile bekleyen metin hemen kaydedilir; internet yoksa telefonda tutulur, bağlanınca gönderilir.
 
 ## Güvenlik

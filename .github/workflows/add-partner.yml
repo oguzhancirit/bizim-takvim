@@ -1,0 +1,43 @@
+name: Partner ekle
+
+# Elle çalıştırılır: izin listesine yeni partneri ekler (e-posta loglarda gizlenir).
+on:
+  workflow_dispatch:
+    inputs:
+      email:
+        description: 'Partnerin Google (Gmail) adresi'
+        required: true
+      name:
+        description: 'Görünen isim'
+        required: true
+      nick:
+        description: 'Hitap adı (isteğe bağlı)'
+        required: false
+        default: ''
+
+permissions:
+  contents: read
+
+jobs:
+  add:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      # E-postayı hiçbir yerde yazdırılmadan önce gizle (olay dosyasından okunur, komut satırında görünmez)
+      - run: |
+          e=$(jq -r '.inputs.email' "$GITHUB_EVENT_PATH")
+          echo "::add-mask::$e"
+          echo "::add-mask::$(printf '%s' "$e" | tr 'A-Z' 'a-z')"
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: node scripts/add-partner.mjs
+        env:
+          FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+          PARTNER_EMAIL: ${{ inputs.email }}
+          PARTNER_NAME: ${{ inputs.name }}
+          PARTNER_NICK: ${{ inputs.nick }}
