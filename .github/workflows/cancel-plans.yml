@@ -1,0 +1,34 @@
+name: Planları iptal et
+
+# Elle çalıştırılır. Verilen tarihlerdeki planları iptal eder (takvimden kalkar, veri silinmez).
+# Önce "uygula" kapalıyken çalıştırıp raporu oku.
+on:
+  workflow_dispatch:
+    inputs:
+      dates:
+        description: 'Tarihler, virgülle (ör. 2026-12-10,2026-12-13)'
+        required: true
+      apply:
+        description: 'Gerçekten iptal et (kapalıysa sadece rapor)'
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  cancel:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: node scripts/cancel-plans.mjs ${{ inputs.apply && '--apply' || '' }}
+        env:
+          FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+          PLAN_DATES: ${{ inputs.dates }}
