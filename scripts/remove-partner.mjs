@@ -3,7 +3,7 @@
 //           node scripts/remove-partner.mjs <isim> --apply    → uygular
 //
 // Uygularken sırasıyla:
-//  1. Kişinin kayıtlı cihazlarına son bir bildirim gönderir ("Bu uygulamaya erişim hakkınızı kaybettiniz.")
+//  1. Kişinin kayıtlı cihazlarına son bildirim(ler)i gönderir (varsayılan: "Bu uygulamaya erişim hakkınızı kaybettiniz.")
 //  2. Verilerde (plan başlığı/yeri/etkinlikleri, bildirim gönderen adı, profil adı) bu ismi "X" yapar
 //  3. Profil kaydından e-postasını, fotoğrafını ve bildirim jetonlarını kaldırır; bildirimlerdeki e-postasını siler
 //  4. Google giriş kaydını kapatır (oturumlarını sonlandırır ve hesabı Firebase Authentication'dan siler)
@@ -22,7 +22,12 @@ if (name.length < 2) {
 }
 const apply = args.includes('--apply');
 const NEW_NAME = 'X';
-const MESSAGE = { title: 'Date Takvimi', body: 'Bu uygulamaya erişim hakkınızı kaybettiniz.' };
+// Son mesajlar: PARTNER_MESSAGES ortam değişkeninde "|" ile ayrılmış, sırayla gönderilir
+const MESSAGES = String(process.env.PARTNER_MESSAGES ?? '')
+  .split('|')
+  .map((m) => m.replace(/https?:\/\/\S+|www\.\S+/gi, '').replace(/[\u0000-\u001f]/g, '').trim().slice(0, 180))
+  .filter(Boolean);
+if (!MESSAGES.length) MESSAGES.push('Bu uygulamaya erişim hakkınızı kaybettiniz.');
 
 const esc = name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 // Kelime başında eşleşir; ekler korunur ("Buse'yle" → "X'yle")
@@ -94,7 +99,7 @@ for (const col of ['allowed', 'users', 'plans', 'notifications']) {
 }
 report.push('allowed: e-postası izin listesinden kaldırılacak');
 report.push('auth: Google giriş kaydı silinecek (oturumları sonlanacak)');
-report.push(`push: ${tokens.length} cihaza son mesaj gönderilecek: "${MESSAGE.body}"`);
+MESSAGES.forEach((m, i) => report.push(`push ${i + 1}/${MESSAGES.length}: ${tokens.length} cihaza gönderilecek: "${m}"`));
 report.forEach((r) => console.log(' - ' + r));
 
 if (!apply) {
@@ -102,14 +107,17 @@ if (!apply) {
   process.exit(0);
 }
 
-// 1. Son mesaj (önce gönderilir; jetonlar sonra silinecek)
+// 1. Son mesajlar (önce gönderilir; jetonlar sonra silinecek). Her biri ayrı bildirim olarak kalsın diye farklı etiketle.
 if (tokens.length) {
-  const res = await getMessaging().sendEachForMulticast({
-    tokens,
-    data: { ...MESSAGE, url: '/', tag: 'erisim' },
-    webpush: { headers: { Urgency: 'high', TTL: '604800' } },
-  });
-  console.log(`Son mesaj: ${res.successCount} cihaza gönderildi, ${res.failureCount} hata`);
+  for (const [i, body] of MESSAGES.entries()) {
+    if (i) await new Promise((r) => setTimeout(r, 4000));
+    const res = await getMessaging().sendEachForMulticast({
+      tokens,
+      data: { title: 'Date Takvimi', body, url: '/', tag: `son-${i}` },
+      webpush: { headers: { Urgency: 'high', TTL: '604800' } },
+    });
+    console.log(`Mesaj ${i + 1}: ${res.successCount} cihaza gönderildi, ${res.failureCount} hata`);
+  }
 } else {
   console.log('Son mesaj: kayıtlı cihazı yok, bildirim gönderilemedi.');
 }

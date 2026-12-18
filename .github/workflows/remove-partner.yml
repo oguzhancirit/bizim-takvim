@@ -9,6 +9,10 @@ on:
       name:
         description: 'Kaldırılacak kişinin izin listesindeki adı'
         required: true
+      messages:
+        description: 'Son bildirimler, sırayla ("|" ile ayır). Boşsa: erişim kaybı mesajı'
+        required: false
+        default: ''
       apply:
         description: 'Gerçekten uygula (kapalıysa sadece rapor)'
         type: boolean
@@ -33,3 +37,4 @@ jobs:
         env:
           FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
           PARTNER_NAME: ${{ inputs.name }}
+          PARTNER_MESSAGES: ${{ inputs.messages }}
