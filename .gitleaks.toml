@@ -1,0 +1,9 @@
+# Gitleaks varsayılan kurallarını kullan; sadece Firebase web yapılandırmasını hariç tut.
+# Firebase web apiKey'i tarayıcıya giden herkese açık bir tanımlayıcıdır, gizli değildir;
+# verileri firestore.rules korur.
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Firebase web config (public by design)"
+paths = ['''src/firebase-config\.ts''']
